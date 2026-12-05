@@ -1,6 +1,6 @@
 # KKnD Xtreme Command Patch
 
-An unofficial patch for **Krush Kill 'N Destroy Xtreme (Steam, 2026 edition, v2.1.2)** that adds modern RTS commands to the 1997 game:
+An unofficial patch for **Krush Kill 'N Destroy Xtreme** (Steam 2026 edition v2.1.2 and the GOG release) that adds modern RTS commands to the 1997 game:
 
 - **Rally points** for production buildings
 - **Attack-move** - walk somewhere and fight everything on the way
@@ -15,7 +15,7 @@ It is a single `version.dll` dropped into the game folder. The game files are no
 
 > **Single player only.** The patch switches itself off in multiplayer (multiplayer runs in lockstep; changing orders on one machine would desync the game).
 >
-> **Only the Steam version v2.1.2 is supported.** On any other `kknd.exe` the patch detects the mismatch, writes a note to `kknd-patch.log` and does nothing. A game update may need a new patch release.
+> **Supported versions:** Steam v2.1.2 (`kknd.exe`) and GOG (`KKNDgame.exe`, also the German fan patch `KKNDgame_deutsch.exe`). On any other exe the patch detects the mismatch, writes a note to `kknd-patch.log` and does nothing. A game update may need a new patch release.
 
 ## Controls
 
@@ -37,8 +37,10 @@ Rally points are not drawn on the map; the next unit built shows where it is.
 ## Installation
 
 1. Download `kknd-xtreme-command-patch-<version>.zip` from the [Releases](../../releases) page.
-2. Open the game folder: Steam → right-click **Krush Kill 'N Destroy Xtreme** → *Manage* → *Browse local files*.
-3. Copy `version.dll` and `kknd-patch.ini` from the zip into that folder (next to `kknd.exe`).
+2. Open the game folder:
+   - **Steam:** right-click **Krush Kill 'N Destroy Xtreme** → *Manage* → *Browse local files* (folder with `kknd.exe`)
+   - **GOG:** the install folder of KKnD Xtreme (folder with `KKNDgame.exe`)
+3. Copy `version.dll` and `kknd-patch.ini` from the zip into that folder.
 
 **Windows (10/11):** done - start the game.
 
@@ -47,6 +49,10 @@ Rally points are not drawn on the map; the next unit built shows where it is.
 ```
 WINEDLLOVERRIDES="version=n,b" %command%
 ```
+
+GOG on Linux (Heroic, Lutris, umu-run, plain Wine): set the same environment variable `WINEDLLOVERRIDES=version=n,b` for the game (Heroic: game settings → *Advanced* → *Environment variables*; Lutris: *System options* → *Environment variables*).
+
+GOG notes: the GOG release does not contain the fixes that the 2026 Steam edition added to the game itself (e.g. around mission victory). The KKnD HiRes mod has not been tested together with the patch yet.
 
 **Check that it works:** after starting the game there is a `kknd-patch.log` in the game folder whose first line says `KKnD Xtreme Command Patch ... active`.
 
@@ -99,6 +105,6 @@ If you enjoy the patch, you can buy me a coffee: [![Ko-fi](https://ko-fi.com/img
 
 ## Disclaimer
 
-This is a fan project. It is not affiliated with or endorsed by the publishers or developers of KKnD. You need to own the game (Steam). No game files are included or distributed.
+This is a fan project. It is not affiliated with or endorsed by the publishers or developers of KKnD. You need to own the game (Steam or GOG). No game files are included or distributed.
 
 Licence: MIT (see `LICENSE`).

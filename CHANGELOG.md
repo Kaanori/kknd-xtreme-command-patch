@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.0 - 2026-12-05
+- GOG support: the same `version.dll` now also works with the GOG release (`KKNDgame.exe`, English and the German fan patch `KKNDgame_deutsch.exe`). The patch detects the game version at start and writes it to the log.
+
 ## 1.0.0 - 2026-12-05
 Tested in the Survivor and Mutant campaigns.
 - Rally points: units the game sends elsewhere right after leaving the building (e.g. beasts from the Beast Enclosure) are sent to the rally point again.
