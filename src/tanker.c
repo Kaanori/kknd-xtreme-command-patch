@@ -153,6 +153,16 @@ static int ausweichen(uint8_t *y, uint8_t *p, uint32_t tick) {
     return 1;
 }
 
+/* Fährt gerade (nicht andocken/laden/entladen/warten in der Schlange)? Im Spiel beobachtet: 0x4166d0, 0x4159a0, 0x4180f0, 0x4172a0, 0x417e90 */
+static int faehrt(uint32_t m) {
+    switch (m) {
+    case A_TURM: case 0x4446d0: case A_KW: case 0x444a60: case 0x444b60: case 0x444ad0:
+    case M_SCHLANGE: case M_ZUM_TURM: case M_ZUM_KW: case 0x444510: case 0x4445b0: case 0:
+        return 0;
+    }
+    return 1;
+}
+
 static int leer(uint8_t *t) { return U(t, T_ANKUNFT) == A_TURM; }
 
 void tanker_tick(int ich, uint32_t tick) {
@@ -178,7 +188,7 @@ void tanker_tick(int ich, uint32_t tick) {
         /* 1. Neuer Fahrtabschnitt: bestes Ziel wählen */
         if (a48 != k->a48) {
             k->a48 = a48;
-            if ((a48 == A_TURM || a48 == A_KW) && (mode == M_FAHREN || mode == M_BLOCKIERT) && tick - k->umgelenkt > 30) {
+            if ((a48 == A_TURM || a48 == A_KW) && faehrt(mode) && tick - k->umgelenkt > 30) {
                 if (neu_waehlen(t, a48 == A_TURM, ich)) { k->umgelenkt = tick; continue; }
             }
         }
@@ -192,7 +202,7 @@ void tanker_tick(int ich, uint32_t tick) {
         } else k->schlange_seit = 0;
 
         /* 3. Blockade: zwei Tanker stehen sich im Weg */
-        if (mode != M_BLOCKIERT || *(uint16_t *)(t + T_BLOCKADE) < 2) continue;
+        if (mode != M_BLOCKIERT || *(uint16_t *)(t + T_BLOCKADE) < 1) continue;
         int tx = ex(t) >> 13, ty = ey(t) >> 13;
         FOR_ENT(p) {
             if (p == t || !ist_tanker(p) || *(int32_t *)(p + E_SEITE) != ich || !lebt(p)) continue;

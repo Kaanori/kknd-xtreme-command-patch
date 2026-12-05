@@ -56,7 +56,7 @@ typedef struct { uint8_t *geb; int32_t id; int32_t x, y; } Sammel;
 typedef struct { uint8_t *e; int32_t id; int32_t x, y; uint32_t ab; int angriff; int versuche; int wache; } Marsch;
 #define WACHE_RADIUS cfg.wache_radius   /* Pixel um den Wachpunkt, in denen Feinde angegriffen werden */
 #define WACHE_LEINE  cfg.wache_leine    /* weiter weg verfolgen sie keinen Feind */
-typedef struct { uint8_t *e; int32_t id; uint32_t ab; int32_t x, y; } Neu;
+typedef struct { uint8_t *e; int32_t id; uint32_t ab; int32_t x, y; int32_t zx, zy; uint32_t start; int versuche; } Neu;
 
 static Sammel sammel[32]; static int n_sammel;
 static Marsch marsch[256]; static int n_marsch;
@@ -93,6 +93,8 @@ static void klick(int ich, int strg, int taste_d) {
     int n = auswahl(ich, sel, 128);
     int32_t mx = I32(G_KAMERA_X) + I32(G_MAUS_X), my = I32(G_KAMERA_Y) + I32(G_MAUS_Y);
 
+    for (int i = 0; i < n; i++)   /* Spieler gibt Befehle: Sammelpunkt-Überwachung dieser Einheiten beenden */
+        for (int j = 0; j < n_neu; j++) if (neu[j].e == sel[i]) neu[j--] = neu[--n_neu];
     if (!strg) {   /* normaler Befehl: eigene Steuerung der gewählten Einheiten beenden, Weg selbst planen */
         uint8_t *boden[128]; int nb = 0;
         for (int i = 0; i < n; i++) {
@@ -167,18 +169,35 @@ static void neue_einheiten(int ich, uint32_t tick) {
             if (d < bd) { bd = d; best = i; }
         }
         if (best >= 0 && n_neu < 64)
-            neu[n_neu++] = (Neu){ e, id, tick + 2, sammel[best].x, sammel[best].y };
+            neu[n_neu++] = (Neu){ e, id, tick + 2, sammel[best].x, sammel[best].y, 0, 0, 0, 0 };
     }
     max_id = hoechste;
 
     for (int i = 0; i < n_neu; i++) {
         Neu *u = &neu[i];
         if (tick < u->ab) continue;
-        if (lebt(u->e) && *(int32_t *)(u->e + E_ID) == u->id) {
-            wege_gruppe(&u->e, 1, u->x, u->y, NULL, NULL, tick);
+        if (!lebt(u->e) || *(int32_t *)(u->e + E_ID) != u->id) { neu[i--] = neu[--n_neu]; continue; }
+        if (!u->versuche) {
+            wege_gruppe(&u->e, 1, u->x, u->y, &u->zx, &u->zy, tick);
             prot("New unit type %d -> rally point %d,%d", typ(u->e), u->x >> 8, u->y >> 8);
+            u->versuche = 1; u->start = tick; u->ab = tick + 10;
+            continue;
         }
-        neu[i--] = neu[--n_neu];
+        /* Überwachen: Das Spiel schickt neue Einheiten nach dem Herauskommen teils noch selbst weiter
+         * (z. B. Bestien aus dem Gehege) und überschreibt damit den Sammelpunkt -> erneut schicken. */
+        int32_t ux = ex(u->e), uy = ey(u->e);
+        if (abst2(ux, uy, u->zx, u->zy) < 64 * 64 || tick - u->start > 300) { neu[i--] = neu[--n_neu]; continue; }
+        int befehl = *(int32_t *)(u->e + E_BEFEHL);
+        int32_t gx = *(int32_t *)(u->e + E_ZIELX), gy = *(int32_t *)(u->e + E_ZIELY);
+        int unterwegs = wege_aktiv(u->e) || (befehl == 1 && abst2(gx, gy, u->zx, u->zy) < 96 * 96);
+        if (!unterwegs) {
+            if (u->versuche >= 4) { neu[i--] = neu[--n_neu]; continue; }
+            u->versuche++;
+            wege_einzel(u->e, u->zx, u->zy, tick);
+            prot("Rally: unit %d was redirected by the game (order %d -> %d,%d), sending it again",
+                 u->id, befehl, gx >> 8, gy >> 8);
+        }
+        u->ab = tick + 10;
     }
 }
 
