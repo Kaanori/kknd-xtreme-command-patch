@@ -1,0 +1,6 @@
+*.dll
+*.zip
+*.log
+*.vor-*
+dist/
+/veroeffentlichen.sh

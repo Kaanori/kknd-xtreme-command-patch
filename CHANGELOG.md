@@ -1,0 +1,12 @@
+# Changelog
+
+## 0.4.0 - 2026-12-05
+First public release (beta).
+- Rally points for production buildings (Ctrl + left-click with the building selected).
+- Attack-move (Ctrl + left-click with combat units selected).
+- Defend a spot (Ctrl + D + left-click) or a building (Ctrl + left-click on your building); point defend chases half as far.
+- Formations: group moves spread over free tiles around the target.
+- Pathfinding: A* over the tile map, smoothed into straight legs; re-plans when units get stuck.
+- Group camera: double-tap a group key to centre the camera on that group.
+- `kknd-patch.ini` to switch features off and tune defend distances.
+- Only active in `kknd.exe` v2.1.2 and in single player.
