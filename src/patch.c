@@ -290,8 +290,8 @@ static void auftraege(uint32_t tick) {
 }
 
 /* Gruppentaste zweimal schnell drücken -> Kamera auf die Gruppe (Gruppe = Byte entity+0x294+Seite, Taste 1..9 -> 1..9, 0 -> 10) */
-#define G_BILD_B 0x478a3c   /* sichtbare Breite in Pixeln (untere 24 Bit) */
-#define G_BILD_H 0x478a38
+#define G_BILD_B (A->bild_b)   /* sichtbare Breite in Pixeln (untere 24 Bit) */
+#define G_BILD_H (A->bild_h)
 static void gruppen_kamera(int ich) {
     static DWORD zuletzt[10]; static int war_unten[10];
     if (!cfg.gruppen_kamera) return;
@@ -327,7 +327,7 @@ static void gruppen_kamera(int ich) {
 
 /* Spielgeschwindigkeit (Numpad + / -): Das Spiel wartet je Bild bis [0x4780b4] und rechnet
  * dazu [0x4780b0] ms (= 1000 / Bildrate, gesetzt von 0x40d4d0). Wir verkleinern diesen Abstand. */
-#define G_BILD_MS 0x4780b0
+#define G_BILD_MS (A->bild_ms)
 static const int stufen[] = { 50, 75, 100, 150, 200, 300 };
 static int stufe = 2, basis_ms, geschrieben_ms;
 static void tempo_anwenden(void) {
@@ -358,6 +358,7 @@ static void tempo(int aktiv) {
 static int kaputt;   /* Schutz: nach einem Fehler nichts mehr tun */
 
 void __cdecl kknd_tick(void) {
+    (*(volatile uint32_t *)(uintptr_t)G_TICK)++;   /* was die ersetzte Spielfunktion tat */
     if (kaputt) return;
     uint32_t tick = U32(G_TICK);
     if (tick < letzter_tick) { alles_zuruecksetzen(); prot("New mission detected (tick %u)", tick); }
@@ -377,11 +378,10 @@ void __cdecl kknd_tick(void) {
     tanker_tick(ich, tick);
 }
 
-/* Haken: ersetzt die ganze Funktion 0x40e970 (inc [0x4794ec]; ret). */
+/* Haken: ersetzt die ganze Tick-Funktion (inc [tick]; ret). */
 __asm__(".text\n"
         ".globl _tick_stub\n"
         "_tick_stub:\n"
-        "\tincl 0x4794ec\n"
         "\tpushal\n"
         "\tpushfl\n"
         "\tcall _kknd_tick\n"
@@ -399,25 +399,23 @@ static int speicher_lesbar(uintptr_t a, size_t n) {
 
 void patch_start(HMODULE self) {
     /* Nur im Spiel selbst aktiv werden (die DLL-Umleitung gilt auch für Hilfsprogramme im selben Prefix). */
+    if (GetModuleHandleA(NULL) != (HMODULE)0x400000) return;
     char exe[MAX_PATH]; GetModuleFileNameA(NULL, exe, MAX_PATH);
     const char *name = strrchr(exe, '\\'); name = name ? name + 1 : exe;
-    if (lstrcmpiA(name, "kknd.exe") != 0 || GetModuleHandleA(NULL) != (HMODULE)0x400000) return;
+    if (lstrcmpiA(name, "kknd.exe") != 0 && _strnicmp(name, "KKNDgame", 8) != 0) return;
     einstellungen_laden(self);
-    if (!speicher_lesbar(0x40e970, 7) || !speicher_lesbar(0x42375c, 4)) { prot("ERROR: unexpected kknd.exe layout - patch disabled."); return; }
-    static const uint8_t erwartet[7] = { 0xff, 0x05, 0xec, 0x94, 0x47, 0x00, 0xc3 };
-    static const uint8_t trig[4] = { 0x83, 0x7e, 0x18, 0x01 };
-    if (memcmp((void *)0x40e970, erwartet, 7) != 0 || memcmp((void *)0x42375c, trig, 4) != 0) {
-        prot("ERROR: unsupported kknd.exe version (needs Steam v2.1.2) - patch disabled.");
+    if (!adressen_erkennen(speicher_lesbar)) {
+        prot("ERROR: unsupported game version (%s) - patch disabled. Supported: Steam v2.1.2, GOG (English, German patch).", name);
         return;
     }
     DWORD alt;
-    uint8_t *z = (uint8_t *)0x40e970;
+    uint8_t *z = (uint8_t *)(uintptr_t)A->tick_fn;
     VirtualProtect(z, 7, PAGE_EXECUTE_READWRITE, &alt);
     z[0] = 0xE9;
-    *(int32_t *)(z + 1) = (int32_t)((uintptr_t)tick_stub - (0x40e970 + 5));
+    *(int32_t *)(z + 1) = (int32_t)((uintptr_t)tick_stub - (A->tick_fn + 5));
     z[5] = 0x90; z[6] = 0x90;
     VirtualProtect(z, 7, alt, &alt);
     FlushInstructionCache(GetCurrentProcess(), z, 7);
-    prot("KKnD Xtreme Command Patch " PATCH_VERSION " active: rally=%d attackmove=%d defend=%d formation=%d pathfinding=%d groupcam=%d speed=%d tankers=%d",
-         cfg.sammelpunkte, cfg.angriffsbewegung, cfg.verteidigen, cfg.formation, cfg.wegplanung, cfg.gruppen_kamera, cfg.tempo, cfg.tanker);
+    prot("KKnD Xtreme Command Patch " PATCH_VERSION " active (%s): rally=%d attackmove=%d defend=%d formation=%d pathfinding=%d groupcam=%d speed=%d tankers=%d",
+         A->name, cfg.sammelpunkte, cfg.angriffsbewegung, cfg.verteidigen, cfg.formation, cfg.wegplanung, cfg.gruppen_kamera, cfg.tempo, cfg.tanker);
 }

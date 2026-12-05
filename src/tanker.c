@@ -21,14 +21,14 @@
 #define GS_DOCK      0x18      /* Tanker am Andockplatz */
 #define GS_DOCK_ID   0x1C
 
-#define M_ZUM_TURM    0x4448e0
-#define M_ZUM_KW      0x4447e0
-#define M_FAHREN      0x4159f0
-#define M_BLOCKIERT   0x417e90
-#define M_SCHLANGE    0x4192d0
-#define A_TURM        0x444650  /* Ankunft am Bohrturm (leer unterwegs) */
-#define A_KW          0x4449f0  /* Ankunft am Kraftwerk (voll unterwegs) */
-#define M_IM_BAU      0x402ac0
+#define M_ZUM_TURM    (A->m_zum_turm)
+#define M_ZUM_KW      (A->m_zum_kw)
+#define M_FAHREN      (A->m_fahren)
+#define M_BLOCKIERT   (A->m_blockiert)
+#define M_SCHLANGE    (A->m_schlange)
+#define A_TURM        (A->a_turm)  /* Ankunft am Bohrturm (leer unterwegs) */
+#define A_KW          (A->a_kw)  /* Ankunft am Kraftwerk (voll unterwegs) */
+#define M_IM_BAU      (A->im_bau)
 
 #define STRAF_FELDER  30        /* Wartezuschlag je Tanker vor einem Gebäude (Entladen dauert ~660 Ticks) */
 #define BELEGT        100000    /* freie Gebäude haben immer Vorrang (Kaans Vorgabe: immer zum nächsten freien) */
@@ -157,12 +157,8 @@ static int ausweichen(uint8_t *y, uint8_t *p, uint32_t tick) {
 
 /* Fährt gerade (nicht andocken/laden/entladen/warten in der Schlange)? Im Spiel beobachtet: 0x4166d0, 0x4159a0, 0x4180f0, 0x4172a0, 0x417e90 */
 static int faehrt(uint32_t m) {
-    switch (m) {
-    case A_TURM: case 0x4446d0: case A_KW: case 0x444a60: case 0x444b60: case 0x444ad0:
-    case M_SCHLANGE: case M_ZUM_TURM: case M_ZUM_KW: case 0x444510: case 0x4445b0: case 0:
-        return 0;
-    }
-    return 1;
+    return !(m == 0 || m == A_TURM || m == A->m_laden || m == A_KW || m == A->m_kw_2 || m == A->m_kw_3 || m == A->m_kw_4
+             || m == M_SCHLANGE || m == M_ZUM_TURM || m == M_ZUM_KW || m == A->m_kein_turm || m == A->m_kein_kw);
 }
 
 static int leer(uint8_t *t) { return U(t, T_ANKUNFT) == A_TURM; }

@@ -4,27 +4,27 @@
 #include <stdint.h>
 #include <string.h>
 #include "protokoll.h"
+#include "adressen.h"
 
 #define U32(a)   (*(volatile uint32_t *)(uintptr_t)(a))
 #define I32(a)   (*(volatile int32_t  *)(uintptr_t)(a))
 #define PTR(a)   ((uint8_t *)(uintptr_t)U32(a))
 
 /* Spiel-Globals */
-#define G_TICK        0x4794ec   /* Missions-Tickzähler */
-#define G_PAUSE       0x47c714   /* word, !=0 = Pause/Menü */
-#define G_SOLO        0x468b10   /* 1 = Einzelspieler */
-#define G_ICH         0x46e8d0   /* eigene Spielerseite */
-#define G_ENT_KOPF    0x47d958   /* Entity-Liste (Sentinel) */
-#define G_ALLIANZ     0x47d878   /* dword[7][7] */
-#define G_AUSWAHL     0x47caa0   /* Script*[Seite] */
-#define G_TASTEN      0x47a6b0   /* Tastenmaske (Cursor-Kopie), 0x10 = Strg */
-#define G_MAUS_NEU    0x47a594   /* gerade gedrückt (Cursor-Kopie) */
-#define G_MASKE_LINKS 0x47a548   /* Bitmaske linke Taste */
-#define G_MAUS_X      0x47a5a0   /* Bildschirm <<8 */
-#define G_MAUS_Y      0x47a5a4
-#define G_KAMERA_X    0x47c330
-#define G_KAMERA_Y    0x47c334
-#define F_TRIGGER     0x423750   /* script_trigger_event */
+#define G_TICK        (A->tick)   /* Missions-Tickzähler */
+#define G_PAUSE       (A->pause)   /* word, !=0 = Pause/Menü */
+#define G_SOLO        (A->solo)   /* 1 = Einzelspieler */
+#define G_ICH         (A->ich)   /* eigene Spielerseite */
+#define G_ENT_KOPF    (A->ent_kopf)   /* Entity-Liste (Sentinel) */
+#define G_ALLIANZ     (A->allianz)   /* dword[7][7] */
+#define G_AUSWAHL     (A->auswahl)   /* Script*[Seite] */
+#define G_TASTEN      (A->tasten)   /* Tastenmaske (Cursor-Kopie), 0x10 = Strg */
+#define G_MAUS_NEU    (A->maus_neu)   /* gerade gedrückt (Cursor-Kopie) */
+#define G_MASKE_LINKS (A->maske_links)   /* Bitmaske linke Taste */
+#define G_MAUS_X      (A->maus_x)   /* Bildschirm <<8 */
+#define G_MAUS_Y      (A->maus_y)
+#define G_KAMERA_X    (A->kamera_x)
+#define G_KAMERA_Y    (A->kamera_y)
 
 /* Entity-Felder */
 #define E_SKRIPT  0x0C
@@ -45,7 +45,7 @@
 #define EV_BEWEGEN 0x5F4
 
 typedef int (__fastcall *trigger_t)(void *sender, int ereignis, void *param, void *empfaenger);
-static const trigger_t __attribute__((unused)) trigger = (trigger_t)F_TRIGGER;
+#define trigger ((trigger_t)A->trigger)
 
 static inline int32_t ex(uint8_t *e) { uint8_t *s = *(uint8_t **)(e + E_SPRITE); return s ? *(int32_t *)(s + 0x10) : 0; }
 static inline int32_t ey(uint8_t *e) { uint8_t *s = *(uint8_t **)(e + E_SPRITE); return s ? *(int32_t *)(s + 0x14) : 0; }
@@ -71,9 +71,9 @@ static inline int feind(int ich, uint8_t *e) {
     return I32(G_ALLIANZ + 4 * (ich * 7 + s)) == 0;
 }
 
-#define G_KARTE       0x478a58   /* Zeiger auf Feld-Array, 24 Byte je Feld */
-#define G_BREITE      0x4793a8   /* Kartenbreite in Feldern */
-#define G_HOEHE       0x478a5c   /* Kartenhöhe in Feldern */
+#define G_KARTE       (A->karte)   /* Zeiger auf Feld-Array, 24 Byte je Feld */
+#define G_BREITE      (A->breite)   /* Kartenbreite in Feldern */
+#define G_HOEHE       (A->hoehe)   /* Kartenhöhe in Feldern */
 #define FELD_GROESSE  24
 
 void befehl_bewegen(uint8_t *e, int32_t x, int32_t y);
