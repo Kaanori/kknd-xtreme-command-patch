@@ -30,7 +30,8 @@
 #define A_KW          0x4449f0  /* Ankunft am Kraftwerk (voll unterwegs) */
 #define M_IM_BAU      0x402ac0
 
-#define STRAF_FELDER  12        /* Wartezuschlag je Tanker vor einem Gebäude */
+#define STRAF_FELDER  30        /* Wartezuschlag je Tanker vor einem Gebäude (Entladen dauert ~660 Ticks) */
+#define BELEGT        100000    /* freie Gebäude haben immer Vorrang (Kaans Vorgabe: immer zum nächsten freien) */
 #define HYSTERESE     3
 #define SCHLANGE_MAX  600
 #define AUSWEICH_MAX  200
@@ -71,7 +72,7 @@ static int32_t kosten(uint8_t *t, uint8_t *g, int turm, int ich) {
         uint8_t *os = *(uint8_t **)(o + T_STATE);
         if (os && *(uint8_t **)(os + ST_ZIEL) == g) warten++;
     }
-    return l + warten * STRAF_FELDER;
+    return l + warten * STRAF_FELDER + (warten ? BELEGT : 0);
 }
 
 /* Bestes Gebäude wählen; Rückgabe 1, wenn umgelenkt wurde. */
@@ -98,8 +99,9 @@ static int neu_waehlen(uint8_t *t, int turm, int ich) {
     /* Damit die Fahrfunktion keinen fremden Andockplatz freigibt (sie gibt state+4 frei, wenn die id passt). */
     *(int32_t *)(st + ST_ZIEL_ID) = 0;
     *(uint32_t *)(t + T_MODE) = turm ? M_ZUM_TURM : M_ZUM_KW;
-    prot("Tanker %d -> %s %d (cost %d instead of %d)", *(int32_t *)(t + E_ID), turm ? "drill rig" : "power station",
-         *(int32_t *)(best + E_ID), best_k, alt_k == 0x7fffffff ? -1 : alt_k);
+    prot("Tanker %d -> %s %d (%s, cost %d, before %d)", *(int32_t *)(t + E_ID), turm ? "drill rig" : "power station",
+         *(int32_t *)(best + E_ID), best_k >= BELEGT ? "all busy" : "free", best_k % BELEGT,
+         alt_k == 0x7fffffff ? -1 : alt_k % BELEGT);
     return 1;
 }
 
