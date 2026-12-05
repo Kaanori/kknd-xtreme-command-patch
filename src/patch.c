@@ -403,6 +403,9 @@ void patch_start(HMODULE self) {
     char exe[MAX_PATH]; GetModuleFileNameA(NULL, exe, MAX_PATH);
     const char *name = strrchr(exe, '\\'); name = name ? name + 1 : exe;
     if (lstrcmpiA(name, "kknd.exe") != 0 && _strnicmp(name, "KKNDgame", 8) != 0) return;
+    /* version.dll und dsound.dll können beide im Ordner liegen: nur die zuerst geladene arbeitet. */
+    if (GetEnvironmentVariableA("KKND_COMMAND_PATCH", NULL, 0)) return;
+    SetEnvironmentVariableA("KKND_COMMAND_PATCH", "1");
     einstellungen_laden(self);
     if (!adressen_erkennen(speicher_lesbar)) {
         prot("ERROR: unsupported game version (%s) - patch disabled. Supported: Steam v2.1.2, GOG (English, German patch).", name);
