@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.5.0 - unreleased
+- Tankers: on every trip they choose the nearest free drill rig / power station (path length plus a penalty per tanker already waiting there) instead of the one fixed at the start; a tanker waiting more than ~600 ticks in a queue looks for another one; when two tankers block each other, one steps aside and continues its shuttle (`Tankers` in the ini).
 - Game speed control: Numpad + / - switches between 50 %, 75 %, 100 %, 150 %, 200 % and 300 % (single player only, `GameSpeed` in the ini).
 
 ## 0.4.0 - 2026-12-05

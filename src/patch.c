@@ -13,6 +13,7 @@
 #include "kknd.h"
 #include "wege.h"
 #include "einstellungen.h"
+#include "tanker.h"
 /* --- Befehle ------------------------------------------------------------ */
 typedef struct { int32_t a, b, c; } Parm;
 static Parm parm[128];
@@ -67,7 +68,7 @@ static uint32_t letzter_tick;
 typedef struct { uint8_t *e[128]; int32_t id[128]; int n; int32_t x, y; uint32_t ab; int modus; } Auftrag;   /* 0 laufen, 1 Angriff, 2 Wache */
 static Auftrag auftrag[8]; static int n_auftrag;
 
-static void alles_zuruecksetzen(void) { n_sammel = n_marsch = n_neu = n_auftrag = 0; max_id = -1; wege_reset(); }
+static void alles_zuruecksetzen(void) { n_sammel = n_marsch = n_neu = n_auftrag = 0; max_id = -1; wege_reset(); tanker_reset(); }
 
 static void auftrag_neu(uint8_t **e, int n, int32_t x, int32_t y, int modus) {
     if (n <= 0) return;
@@ -354,6 +355,7 @@ void __cdecl kknd_tick(void) {
     neue_einheiten(ich, tick);
     wege_tick(tick);
     angriffsbewegung(ich, tick);
+    tanker_tick(ich, tick);
 }
 
 /* Haken: ersetzt die ganze Funktion 0x40e970 (inc [0x4794ec]; ret). */
@@ -397,6 +399,6 @@ void patch_start(HMODULE self) {
     z[5] = 0x90; z[6] = 0x90;
     VirtualProtect(z, 7, alt, &alt);
     FlushInstructionCache(GetCurrentProcess(), z, 7);
-    prot("KKnD Xtreme Command Patch " PATCH_VERSION " active: rally=%d attackmove=%d defend=%d formation=%d pathfinding=%d groupcam=%d speed=%d",
-         cfg.sammelpunkte, cfg.angriffsbewegung, cfg.verteidigen, cfg.formation, cfg.wegplanung, cfg.gruppen_kamera, cfg.tempo);
+    prot("KKnD Xtreme Command Patch " PATCH_VERSION " active: rally=%d attackmove=%d defend=%d formation=%d pathfinding=%d groupcam=%d speed=%d tankers=%d",
+         cfg.sammelpunkte, cfg.angriffsbewegung, cfg.verteidigen, cfg.formation, cfg.wegplanung, cfg.gruppen_kamera, cfg.tempo, cfg.tanker);
 }

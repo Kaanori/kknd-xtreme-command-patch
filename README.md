@@ -9,6 +9,7 @@ An unofficial patch for **Krush Kill 'N Destroy Xtreme (Steam, 2026 edition, v2.
 - **Pathfinding** - units plan a path around cliffs, water and buildings instead of hugging the first edge they hit
 - **Group camera** - double-tap a group key to jump the camera to that group
 - **Game speed** - Numpad + / - (50 % to 300 %)
+- **Smarter tankers** - oil tankers pick the nearest free drill rig and power station (by real path length and queue) on every trip, and step aside when two of them block each other
 
 It is a single `version.dll` dropped into the game folder. The game files are not modified; delete the DLL and the game is back to normal.
 
@@ -59,7 +60,7 @@ Delete `version.dll`, `kknd-patch.ini` and `kknd-patch.log` from the game folder
 
 | Key | Default | Meaning |
 |---|---|---|
-| `RallyPoints`, `AttackMove`, `Defend`, `Formation`, `Pathfinding`, `GroupCamera`, `GameSpeed` | 1 | 1 = on, 0 = off |
+| `RallyPoints`, `AttackMove`, `Defend`, `Formation`, `Pathfinding`, `GroupCamera`, `GameSpeed`, `Tankers` | 1 | 1 = on, 0 = off |
 | `DefendRadius` | 288 | Pixels around the defended spot in which enemies are attacked (32 px = 1 tile) |
 | `DefendChase` | 416 | Units never chase further than this from their post |
 | `PointDefendChasePercent` | 50 | Ctrl+D point defend uses this percentage of `DefendChase` |

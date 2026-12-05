@@ -201,6 +201,20 @@ void wege_einzel(uint8_t *e, int32_t x, int32_t y, uint32_t tick) {
     starten(e, x, y, tick);
 }
 
+/* Weglänge in Feldern (A*, Gelände), -1 wenn unerreichbar. */
+int wege_laenge(uint8_t *e, int32_t x, int32_t y) {
+    if (!karte_ok()) return -1;
+    int sx = ex(e) >> 13, sy = ey(e) >> 13, zx = x >> 13, zy = y >> 13;
+    if (!drin(sx, sy) || !drin(zx, zy)) return -1;
+    if (sx == zx && sy == zy) return 0;
+    static Pkt roh[4096];
+    int n = astar(e, sx, sy, zx, zy, gross(e), roh, 4096);
+    if (!n || roh[0].x != zx || roh[0].y != zy) return -1;
+    return g_kosten[zx + zy * W] / 10;
+}
+static inline int frei_fuer_fahrzeug(int x, int y) { return drin(x, y) && (feld(x, y)[0] & 0xFF) == 0; }
+int wege_feld_frei(int x, int y) { return karte_ok() && frei_fuer_fahrzeug(x, y); }
+
 /* --- Formation --------------------------------------------------------- */
 static int reserviert(int x, int y, uint8_t **gruppe, int n) {
     for (int i = 0; i < n_nav; i++) {
