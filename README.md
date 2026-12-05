@@ -89,6 +89,10 @@ Needs the 32-bit MinGW-w64 cross compiler (`i686-w64-mingw32-gcc`, package `ming
 ./package.sh        # builds src/version.dll and dist/kknd-xtreme-command-patch-<version>.zip
 ```
 
+## Support
+
+If you enjoy the patch, you can buy me a coffee: [![Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/lowbuget)
+
 ## Disclaimer
 
 This is a fan project. It is not affiliated with or endorsed by the publishers or developers of KKnD. You need to own the game (Steam). No game files are included or distributed.
