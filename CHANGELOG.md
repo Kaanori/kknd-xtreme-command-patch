@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.5.0 - unreleased
+## 1.0.0 - 2026-12-05
+Tested in the Survivor and Mutant campaigns.
+- Rally points: units the game sends elsewhere right after leaving the building (e.g. beasts from the Beast Enclosure) are sent to the rally point again.
 - Tankers: on every trip they choose the nearest free drill rig / power station (path length plus a penalty per tanker already waiting there) instead of the one fixed at the start; a tanker waiting more than ~600 ticks in a queue looks for another one; when two tankers block each other, one steps aside and continues its shuttle (`Tankers` in the ini).
 - Game speed control: Numpad + / - switches between 50 %, 75 %, 100 %, 150 %, 200 % and 300 % (single player only, `GameSpeed` in the ini).
 
