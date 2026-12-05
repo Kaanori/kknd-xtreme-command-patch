@@ -8,6 +8,7 @@ An unofficial patch for **Krush Kill 'N Destroy Xtreme (Steam, 2026 edition, v2.
 - **Formations** - group moves spread out instead of piling onto one tile
 - **Pathfinding** - units plan a path around cliffs, water and buildings instead of hugging the first edge they hit
 - **Group camera** - double-tap a group key to jump the camera to that group
+- **Game speed** - Numpad + / - (50 % to 300 %)
 
 It is a single `version.dll` dropped into the game folder. The game files are not modified; delete the DLL and the game is back to normal.
 
@@ -26,6 +27,7 @@ It is a single `version.dll` dropped into the game folder. The game files are no
 | Defend a building | Select combat units, **Ctrl + left-click** on one of your buildings |
 | Stop attack-move / defend | Give the units any normal order (click without Ctrl) |
 | Jump to group | Press a group key (**1-9, 0**) twice quickly. Groups are assigned with Ctrl + number as usual. |
+| Game speed | **Numpad +** / **Numpad -**: 50 %, 75 %, 100 %, 150 %, 200 %, 300 % |
 
 Formations and pathfinding work automatically on every normal move order of ground units. Aircraft and tankers keep the game's own behaviour.
 
@@ -57,7 +59,7 @@ Delete `version.dll`, `kknd-patch.ini` and `kknd-patch.log` from the game folder
 
 | Key | Default | Meaning |
 |---|---|---|
-| `RallyPoints`, `AttackMove`, `Defend`, `Formation`, `Pathfinding`, `GroupCamera` | 1 | 1 = on, 0 = off |
+| `RallyPoints`, `AttackMove`, `Defend`, `Formation`, `Pathfinding`, `GroupCamera`, `GameSpeed` | 1 | 1 = on, 0 = off |
 | `DefendRadius` | 288 | Pixels around the defended spot in which enemies are attacked (32 px = 1 tile) |
 | `DefendChase` | 416 | Units never chase further than this from their post |
 | `PointDefendChasePercent` | 50 | Ctrl+D point defend uses this percentage of `DefendChase` |
@@ -70,6 +72,7 @@ Delete `version.dll`, `kknd-patch.ini` and `kknd-patch.log` from the game folder
 - Pathfinding plans around terrain and buildings; units of your own army still bump into each other in very narrow passages, but they re-plan when stuck (up to four times per order).
 - The group camera centres on the average position of the group; a group spread across the map puts the camera between its parts.
 - Rally points, attack-move and defend orders are not stored in savegames.
+- Game speed has no on-screen indicator; it starts at 100 % and is kept between missions until the game is restarted. Above about 200 % the speed depends on how fast your PC can run the game.
 
 ## Bug reports
 

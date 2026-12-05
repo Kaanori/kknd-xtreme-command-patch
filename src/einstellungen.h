@@ -1,8 +1,8 @@
 #pragma once
 #include <windows.h>
-#define PATCH_VERSION "0.4.0"
+#define PATCH_VERSION "0.5.0"
 typedef struct {
-    int sammelpunkte, angriffsbewegung, verteidigen, formation, wegplanung, gruppen_kamera, protokoll;
+    int sammelpunkte, angriffsbewegung, verteidigen, formation, wegplanung, gruppen_kamera, protokoll, tempo;
     int wache_radius, wache_leine, punkt_leine_prozent, doppeltipp_ms;
 } Einstellungen;
 extern Einstellungen cfg;

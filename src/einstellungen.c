@@ -2,7 +2,7 @@
 #include "einstellungen.h"
 #include "protokoll.h"
 
-Einstellungen cfg = { 1, 1, 1, 1, 1, 1, 1, 288, 416, 50, 400 };
+Einstellungen cfg = { 1, 1, 1, 1, 1, 1, 1, 1, 288, 416, 50, 400 };
 
 static int lies(const char *ini, const char *schluessel, int standard, int min, int max) {
     int v = (int)GetPrivateProfileIntA("Patch", schluessel, standard, ini);
@@ -22,6 +22,7 @@ void einstellungen_laden(HMODULE self) {
     cfg.formation        = lies(ini, "Formation", 1, 0, 1);
     cfg.wegplanung       = lies(ini, "Pathfinding", 1, 0, 1);
     cfg.gruppen_kamera   = lies(ini, "GroupCamera", 1, 0, 1);
+    cfg.tempo            = lies(ini, "GameSpeed", 1, 0, 1);
     cfg.wache_radius     = lies(ini, "DefendRadius", 288, 64, 1024);
     cfg.wache_leine      = lies(ini, "DefendChase", 416, 64, 2048);
     cfg.punkt_leine_prozent = lies(ini, "PointDefendChasePercent", 50, 10, 100);

@@ -305,6 +305,36 @@ static void gruppen_kamera(int ich) {
     }
 }
 
+/* Spielgeschwindigkeit (Numpad + / -): Das Spiel wartet je Bild bis [0x4780b4] und rechnet
+ * dazu [0x4780b0] ms (= 1000 / Bildrate, gesetzt von 0x40d4d0). Wir verkleinern diesen Abstand. */
+#define G_BILD_MS 0x4780b0
+static const int stufen[] = { 50, 75, 100, 150, 200, 300 };
+static int stufe = 2, basis_ms, geschrieben_ms;
+static void tempo_anwenden(void) {
+    int ms = basis_ms * 100 / stufen[stufe];
+    if (ms < 1) ms = 1;
+    I32(G_BILD_MS) = ms; geschrieben_ms = ms;
+}
+static void tempo(int aktiv) {
+    int jetzt = I32(G_BILD_MS);
+    if (jetzt <= 0 || jetzt > 1000) return;
+    if (jetzt != geschrieben_ms) { basis_ms = jetzt; geschrieben_ms = 0; }   /* Spiel hat neu gesetzt */
+    if (!basis_ms) return;
+    if (!aktiv || !cfg.tempo) {   /* Mehrspieler/aus: Originaltempo */
+        if (geschrieben_ms && jetzt != basis_ms) { I32(G_BILD_MS) = basis_ms; geschrieben_ms = 0; }
+        return;
+    }
+    static int plus_war, minus_war;
+    int plus = (GetAsyncKeyState(VK_ADD) & 0x8000) != 0, minus = (GetAsyncKeyState(VK_SUBTRACT) & 0x8000) != 0;
+    int alt = stufe;
+    if (plus && !plus_war && stufe < (int)(sizeof stufen / sizeof *stufen) - 1) stufe++;
+    if (minus && !minus_war && stufe > 0) stufe--;
+    plus_war = plus; minus_war = minus;
+    if (stufe != alt) prot("Game speed %d%% (%d ms per frame, normal %d)", stufen[stufe], basis_ms * 100 / stufen[stufe], basis_ms);
+    if (stufen[stufe] == 100) { if (geschrieben_ms && jetzt != basis_ms) { I32(G_BILD_MS) = basis_ms; } geschrieben_ms = basis_ms; return; }
+    if (jetzt != basis_ms * 100 / stufen[stufe] || !geschrieben_ms) tempo_anwenden();
+}
+
 static int kaputt;   /* Schutz: nach einem Fehler nichts mehr tun */
 
 void __cdecl kknd_tick(void) {
@@ -312,6 +342,7 @@ void __cdecl kknd_tick(void) {
     uint32_t tick = U32(G_TICK);
     if (tick < letzter_tick) { alles_zuruecksetzen(); prot("New mission detected (tick %u)", tick); }
     letzter_tick = tick;
+    tempo(U32(G_SOLO) == 1);
     if (*(volatile int16_t *)G_PAUSE != 0 || U32(G_SOLO) != 1) return;
     int ich = I32(G_ICH);
     if (ich <= 0 || ich > 6) return;
@@ -366,6 +397,6 @@ void patch_start(HMODULE self) {
     z[5] = 0x90; z[6] = 0x90;
     VirtualProtect(z, 7, alt, &alt);
     FlushInstructionCache(GetCurrentProcess(), z, 7);
-    prot("KKnD Xtreme Command Patch " PATCH_VERSION " active: rally=%d attackmove=%d defend=%d formation=%d pathfinding=%d groupcam=%d",
-         cfg.sammelpunkte, cfg.angriffsbewegung, cfg.verteidigen, cfg.formation, cfg.wegplanung, cfg.gruppen_kamera);
+    prot("KKnD Xtreme Command Patch " PATCH_VERSION " active: rally=%d attackmove=%d defend=%d formation=%d pathfinding=%d groupcam=%d speed=%d",
+         cfg.sammelpunkte, cfg.angriffsbewegung, cfg.verteidigen, cfg.formation, cfg.wegplanung, cfg.gruppen_kamera, cfg.tempo);
 }

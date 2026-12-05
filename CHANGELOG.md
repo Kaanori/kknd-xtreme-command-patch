@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.0 - unreleased
+- Game speed control: Numpad + / - switches between 50 %, 75 %, 100 %, 150 %, 200 % and 300 % (single player only, `GameSpeed` in the ini).
+
 ## 0.4.0 - 2026-12-05
 First public release (beta).
 - Rally points for production buildings (Ctrl + left-click with the building selected).
